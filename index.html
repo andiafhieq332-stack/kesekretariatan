@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kesekretariatan PRO - Gratis</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#eef2f7;padding-bottom:100px}
+header{background:#14532d;color:#fff;padding:16px;text-align:center;position:sticky;top:0;z-index:20}
+header h1{font-size:19px} header p{font-size:12px;opacity:.85}
+header input{width:92%;padding:9px;border-radius:20px;border:none;text-align:center;font-weight:800;margin-top:8px;color:#14532d}
+.tabs{display:flex;gap:6px;padding:10px;overflow-x:auto;background:#fff;position:sticky;top:88px;z-index:19;box-shadow:0 2px 5px rgba(0,0,0,.05)}
+.tabs button{white-space:nowrap;border:1px solid #ddd;background:#fff;padding:9px 14px;border-radius:20px;font-weight:700;cursor:pointer}
+.tabs button.active{background:#14532d;color:#fff}
+.search{padding:8px 10px;position:sticky;top:138px;z-index:18;background:#eef2f7}
+.search input{width:100%;padding:11px;border-radius:10px;border:1px solid #ddd}
+.card{background:#fff;margin:10px;border-radius:14px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.card h3{font-size:16px;border-left:4px solid #f59e0b;padding-left:8px;margin-bottom:10px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin:5px 0;font-size:14px}
+label{font-size:12px;font-weight:700;color:#555}
+.btn{background:#14532d;color:#fff;border:none;padding:12px;border-radius:10px;width:100%;font-weight:800;cursor:pointer;margin-top:6px}
+.btn-green{background:#22c55e}.btn-orange{background:#f59e0b;color:#000}.btn-red{background:#ef4444}.btn-blue{background:#2563eb}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.item{border:1px solid #eee;padding:10px;border-radius:10px;margin:8px 0;font-size:13px;line-height:1.5}
+.badge{padding:3px 8px;border-radius:20px;font-size:11px;font-weight:800;color:#fff}
+.masuk{background:#2563eb}.keluar{background:#f59e0b;color:#000}.in{background:#22c55e}.out{background:#ef4444}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi div{background:#fff;padding:14px;border-radius:14px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.kpi b{font-size:20px;display:block}.kpi span{font-size:12px;color:#666}
+.del{color:#ef4444;background:none;border:none;font-weight:800;cursor:pointer}
+.hidden{display:none}
+.sticky{position:fixed;bottom:0;left:0;right:0;background:#111827;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:30}
+.sticky button{background:#22c55e;color:#fff;border:none;padding:10px 16px;border-radius:10px;font-weight:800}
+#printArea{display:none}
+@media print{body *{visibility:hidden} #printArea,#printArea *{visibility:visible} #printArea{display:block;position:absolute;top:0;left:0;width:100%;padding:20px}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>📋 KESEKRETARIATAN PRO</h1><p>Gratis • Offline • Auto-Save • Bisa Print Surat</p>
+<input id="namaOrg" placeholder="Nama Organisasi - Contoh: Yayasan Rumah Qur'an Jayakarta" onchange="saveOrg()">
+<input id="alamatOrg" placeholder="Alamat Organisasi - Contoh: Jl. Poltangan III No.3A, Jakarta Selatan" onchange="saveOrg()">
+<input id="kodeOrg" placeholder="Kode Surat - Contoh: RQJ" onchange="saveOrg()" style="width:50%">
+</header>
+
+<div class="tabs">
+<button class="active" onclick="showTab('dashboard',this)">🏠 Dashboard</button>
+<button onclick="showTab('surat',this)">✉️ Surat</button>
+<button onclick="showTab('agenda',this)">📅 Agenda</button>
+<button onclick="showTab('tamu',this)">👋 Buku Tamu</button>
+<button onclick="showTab('anggota',this)">👥 Anggota</button>
+<button onclick="showTab('kas',this)">💰 Kas</button>
+<button onclick="showTab('inventaris',this)">📦 Inventaris</button>
+<button onclick="showTab('arsip',this)">📁 Arsip</button>
+</div>
+
+<div class="search"><input id="cari" placeholder="🔍 Cari apa saja..." oninput="renderAll()"></div>
+
+<div id="tab-dashboard">
+<div class="card"><div class="kpi">
+<div><b id="kMasuk">0</b><span>Surat Masuk</span></div><div><b id="kKeluar">0</b><span>Surat Keluar</span></div>
+<div><b id="kAgenda">0</b><span>Agenda</span></div><div><b id="kAnggota">0</b><span>Anggota</span></div>
+<div><b id="kTamu">0</b><span>Buku Tamu</span></div><div><b id="kArsip">0</b><span>Arsip</span></div>
+<div style="grid-column:span 2;background:#14532d;color:#fff"><b id="kSaldo" style="color:#fbbf24">Rp 0</b><span style="color:#fff">Saldo Kas</span></div>
+</div></div>
+<div class="card"><h3>📅 Agenda Terdekat</h3><div id="dashAgenda"></div></div>
+<div class="card"><h3>✉️ Surat Terbaru</h3><div id="dashSurat"></div></div>
+<div class="card"><h3>⚡ Aksi Cepat</h3>
+<div class="row"><button class="btn btn-green" onclick="go(1)">+ Surat Baru</button><button class="btn btn-orange" onclick="go(2)">+ Agenda</button></div>
+<div class="row"><button class="btn btn-blue" onclick="cetakLaporan()">🖨️ Print Laporan Bulanan</button><button class="btn" onclick="exportData()">⬇️ Backup</button></div>
+<label class="btn" style="text-align:center;display:block;background:#0ea5e9">⬆️ Restore Data<input type="file" style="display:none" onchange="importData(event)"></label>
+<button class="btn btn-red" onclick="if(confirm('Hapus SEMUA data?')){localStorage.clear();location.reload()}">🗑️ Hapus Semua Data</button>
+</div>
+</div>
+
+<div id="tab-surat" class="hidden">
+<div class="card"><h3>✉️ Input Surat - Nomor Otomatis</h3>
+<div class="row"><div><label>Jenis</label><select id="sJenis"><option>Surat Masuk</option><option>Surat Keluar</option></select></div><div><label>Tanggal</label><input type="date" id="sTgl"></div></div>
+<label>No. Surat</label><input id="sNo" readonly placeholder="Otomatis terisi">
+<label>Perihal</label><input id="sPerihal" placeholder="Perihal surat">
+<label>Pengirim / Tujuan</label><input id="sDari" placeholder="Dari / Kepada">
+<label>Isi / Disposisi</label><textarea id="sKet" rows="3" placeholder="Isi ringkas surat / disposisi pimpinan"></textarea>
+<button class="btn btn-green" onclick="tambahSurat()">+ Simpan Surat</button>
+<button class="btn btn-blue" onclick="cetakSurat()">🖨️ Cetak Surat Resmi (Kop Surat)</button>
+<p style="font-size:11px;color:#888">Nomor otomatis: 001/KODE/BULAN ROMAWI/TAHUN. Contoh: 001/RQJ/XII/2026</p></div>
+<div class="card"><h3>Daftar Surat</h3><div id="listSurat"></div></div>
+</div>
+
+<div id="tab-agenda" class="hidden">
+<div class="card"><h3>📅 Input Agenda</h3>
+<label>Nama Kegiatan</label><input id="aNama" placeholder="Rapat, Pengajian, dll">
+<div class="row"><div><label>Tanggal</label><input type="date" id="aTgl"></div><div><label>Jam</label><input type="time" id="aJam"></div></div>
+<label>Tempat</label><input id="aTempat"><label>PJ</label><input id="aPJ" placeholder="Penanggung Jawab">
+<button class="btn btn-green" onclick="tambahAgenda()">+ Simpan Agenda</button></div>
+<div class="card"><h3>Daftar Agenda</h3><div id="listAgenda"></div></div>
+</div>
+
+<div id="tab-tamu" class="hidden">
+<div class="card"><h3>👋 Buku Tamu</h3>
+<label>Nama Tamu</label><input id="tNama" placeholder="Nama tamu">
+<div class="row"><div><label>Tanggal</label><input type="date" id="tTgl"></div><div><label>Jam Datang</label><input type="time" id="tJam"></div></div>
+<label>Keperluan</label><input id="tPerlu" placeholder="Bertemu siapa / keperluan apa">
+<label>No. WA / Instansi</label><input id="tWA" placeholder="08xx / Nama Instansi">
+<button class="btn btn-green" onclick="tambahTamu()">+ Simpan Tamu</button></div>
+<div class="card"><h3>Daftar Tamu</h3><div id="listTamu"></div></div>
+</div>
+
+<div id="tab-anggota" class="hidden">
+<div class="card"><h3>👥 Anggota / Pengurus</h3>
+<label>Nama</label><input id="gNama"><div class="row"><div><label>Jabatan</label><input id="gJabatan" placeholder="Ketua, Sekretaris"></div><div><label>No. WA</label><input id="gWA" placeholder="08xx"></div></div>
+<label>Divisi / Alamat</label><input id="gAlamat">
+<button class="btn btn-green" onclick="tambahAnggota()">+ Simpan Anggota</button></div>
+<div class="card"><h3>Daftar Anggota</h3><div id="listAnggota"></div></div>
+</div>
+
+<div id="tab-kas" class="hidden">
+<div class="card"><h3>💰 Kas</h3>
+<div class="row"><div><label>Jenis</label><select id="kJenis"><option>Pemasukan</option><option>Pengeluaran</option></select></div><div><label>Tanggal</label><input type="date" id="kTgl"></div></div>
+<label>Nominal (Rp)</label><input type="number" id="kNominal" placeholder="50000"><label>Keterangan</label><input id="kKet" placeholder="Untuk apa">
+<button class="btn btn-green" onclick="tambahKas()">+ Simpan Kas</button>
+<div style="margin-top:10px;text-align:center;background:#fef3c7;padding:10px;border-radius:10px"><b>Saldo: <span id="saldoKas">Rp 0</span></b><br><small id="kasDetail"></small></div></div>
+<div class="card"><h3>Riwayat Kas</h3><div id="listKas"></div></div>
+</div>
+
+<div id="tab-inventaris" class="hidden">
+<div class="card"><h3>📦 Inventaris</h3>
+<label>Nama Barang</label><input id="iNama"><div class="row"><div><label>Jumlah</label><input type="number" id="iJml" placeholder="1"></div><div><label>Kondisi</label><select id="iKondisi"><option>Baik</option><option>Rusak Ringan</option><option>Rusak Berat</option></select></div></div>
+<label>Lokasi / PJ</label><input id="iLokasi">
+<button class="btn btn-green" onclick="tambahInventaris()">+ Simpan Barang</button></div>
+<div class="card"><h3>Daftar Inventaris</h3><div id="listInventaris"></div></div>
+</div>
+
+<div id="tab-arsip" class="hidden">
+<div class="card"><h3>📁 Arsip</h3>
+<label>Nama Dokumen</label><input id="arNama"><div class="row"><div><label>Kategori</label><select id="arKat"><option>Proposal</option><option>LPJ</option><option>Surat</option><option>Foto</option><option>Lainnya</option></select></div><div><label>Tanggal</label><input type="date" id="arTgl"></div></div>
+<label>Link Drive / Lokasi</label><input id="arLink" placeholder="https://drive.google.com/... atau Lemari A">
+<button class="btn btn-green" onclick="tambahArsip()">+ Simpan Arsip</button></div>
+<div class="card"><h3>Daftar Arsip</h3><div id="listArsip"></div></div>
+</div>
+
+<div class="sticky"><div><b>Saldo: <span id="stickySaldo">Rp 0</span></b><br><small id="stickyOrg">Kesekretariatan</small></div><button onclick="go(0)">🏠 Dashboard</button></div>
+<div id="printArea"></div>
+
+<script>
+let DB=JSON.parse(localStorage.getItem('kesekretariatan_pro')||'{"surat":[],"agenda":[],"tamu":[],"anggota":[],"kas":[],"inventaris":[],"arsip":[],"org":"","alamat":"","kode":"RQJ"}');
+const romawi=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+function save(){localStorage.setItem('kesekretariatan_pro',JSON.stringify(DB));renderAll();}
+function saveOrg(){DB.org=document.getElementById('namaOrg').value;DB.alamat=document.getElementById('alamatOrg').value;DB.kode=document.getElementById('kodeOrg').value||'RQJ';save();genNo();}
+function showTab(id,btn){document.querySelectorAll('[id^="tab-"]').forEach(e=>e.classList.add('hidden'));document.getElementById('tab-'+id).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');window.scrollTo(0,0);}
+function go(i){let b=document.querySelectorAll('.tabs button')[i];b.click();}
+function fmt(n){return 'Rp '+Number(n||0).toLocaleString('id-ID')}
+function today(){return new Date().toISOString().slice(0,10)}
+function genNo(){let d=new Date();let no=String(DB.surat.length+1).padStart(3,'0');document.getElementById('sNo').value=no+'/'+(DB.kode||'RQJ')+'/'+romawi[d.getMonth()+1]+'/'+d.getFullYear();}
+document.querySelectorAll('input[type="date"]').forEach(e=>e.value=today());
+document.getElementById('namaOrg').value=DB.org;document.getElementById('alamatOrg').value=DB.alamat;document.getElementById('kodeOrg').value=DB.kode;genNo();
+function filter(arr,keys){let q=(document.getElementById('cari').value||'').toLowerCase();if(!q)return arr;return arr.filter(x=>keys.some(k=>(x[k]||'').toString().toLowerCase().includes(q)));}
+function hapus(k,i){if(confirm('Hapus data ini?')){DB[k].splice(i,1);save();genNo();}}
+function tambahSurat(){if(!document.getElementById('sPerihal').value)return alert('Isi perihal dulu');DB.surat.unshift({jenis:document.getElementById('sJenis').value,tgl:document.getElementById('sTgl').value||today(),no:document.getElementById('sNo').value,perihal:document.getElementById('sPerihal').value,dari:document.getElementById('sDari').value,ket:document.getElementById('sKet').value});['sPerihal','sDari','sKet'].forEach(id=>document.getElementById(id).value='');save();genNo();alert('Surat tersimpan! No: '+DB.surat[0].no);}
+function tambahAgenda(){if(!document.getElementById('aNama').value)return alert('Isi nama kegiatan');DB.agenda.unshift({nama:document.getElementById('aNama').value,tgl:document.getElementById('aTgl').value||today(),jam:document.getElementById('aJam').value,tempat:document.getElementById('aTempat').value,pj:document.getElementById('aPJ').value});['aNama','aTempat','aPJ'].forEach(id=>document.getElementById(id).value='');save();}
+function tambahTamu(){if(!document.getElementById('tNama').value)return alert('Isi nama tamu');DB.tamu.unshift({nama:document.getElementById('tNama').value,tgl:document.getElementById('tTgl').value||today(),jam:document.getElementById('tJam').value,perlu:document.getElementById('tPerlu').value,wa:document.getElementById('tWA').value});['tNama','tPerlu','tWA'].forEach(id=>document.getElementById(id).value='');save();}
+function tambahAnggota(){if(!document.getElementById('gNama').value)return alert('Isi nama');DB.anggota.unshift({nama:document.getElementById('gNama').value,jabatan:document.getElementById('gJabatan').value,wa:document.getElementById('gWA').value,alamat:document.getElementById('gAlamat').value});['gNama','gJabatan','gWA','gAlamat'].forEach(id=>document.getElementById(id).value='');save();}
+function tambahKas(){let n=Number(document.getElementById('kNominal').value);if(!n)return alert('Isi nominal');DB.kas.unshift({jenis:document.getElementById('kJenis').value,tgl:document.getElementById('kTgl').value||today(),nominal:n,ket:document.getElementById('kKet').value});document.getElementById('kNominal').value='';document.getElementById('kKet').value='';save();}
+function tambahInventaris(){if(!document.getElementById('iNama').value)return alert('Isi nama barang');DB.inventaris.unshift({nama:document.getElementById('iNama').value,jml:document.getElementById('iJml').value||1,kondisi:document.getElementById('iKondisi').value,lokasi:document.getElementById('iLokasi').value});['iNama','iJml','iLokasi'].forEach(id=>document.getElementById(id).value='');save();}
+function tambahArsip(){if(!document.getElementById('arNama').value)return alert('Isi nama dokumen');DB.arsip.unshift({nama:document.getElementById('arNama').value,kat:document.getElementById('arKat').value,tgl:document.getElementById('arTgl').value||today(),link:document.getElementById('arLink').value});['arNama','arLink'].forEach(id=>document.getElementById(id).value='');save();}
+function cetakSurat(){
+let s=DB.surat[0];if(!s)return alert('Belum ada surat, isi dulu!');
+let isi=document.getElementById('sPerihal').value||s.perihal;
+document.getElementById('printArea').innerHTML=`<div style="text-align:center;border-bottom:3px double #000;padding-bottom:10px"><h2>${DB.org||'NAMA ORGANISASI'}</h2><p>${DB.alamat||'Alamat Organisasi'}</p></div><p style="text-align:right;margin-top:15px">Jakarta, ${new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}</p><p>Nomor: ${s.no}<br>Perihal: ${isi}<br>Kepada Yth: ${s.dari||'-'}<br>Di Tempat</p><p>Assalamu'alaikum Warahmatullahi Wabarakatuh,</p><p>${document.getElementById('sKet').value||s.ket||'Sehubungan dengan perihal di atas, kami bermaksud menyampaikan...'} </p><p>Demikian surat ini kami sampaikan, atas perhatian dan kerjasamanya kami ucapkan terima kasih.</p><p>Wassalamu'alaikum Warahmatullahi Wabarakatuh,</p><br><br><p style="text-align:right"><b>Pengurus ${DB.org||''}</b><br><br><br><br>__________________<br>Sekretaris</p>`;
+window.print();
+}
+function cetakLaporan(){
+let saldo=DB.kas.reduce((a,c)=>a+(c.jenis=='Pemasukan'?c.nominal:-c.nominal),0);
+let masuk=DB.kas.filter(k=>k.jenis=='Pemasukan').reduce((a,c)=>a+c.nominal,0);
+let keluar=DB.kas.filter(k=>k.jenis=='Pengeluaran').reduce((a,c)=>a+c.nominal,0);
+document.getElementById('printArea').innerHTML=`<h2 style="text-align:center">${DB.org||'LAPORAN KESEKRETARIATAN'}</h2><p style="text-align:center">${DB.alamat||''} • ${new Date().toLocaleDateString('id-ID',{month:'long',year:'numeric'})}</p><hr><h3>Keuangan</h3><p>Pemasukan: ${fmt(masuk)}<br>Pengeluaran: ${fmt(keluar)}<br><b>Saldo: ${fmt(saldo)}</b></p><h3>Surat Masuk: ${DB.surat.filter(s=>s.jenis=='Surat Masuk').length} • Surat Keluar: ${DB.surat.filter(s=>s.jenis=='Surat Keluar').length}</h3><h3>Agenda: ${DB.agenda.length} • Anggota: ${DB.anggota.length} • Tamu: ${DB.tamu.length}</h3><h3>Detail Kas</h3>${DB.kas.map(k=>`<p>${k.tgl} -
